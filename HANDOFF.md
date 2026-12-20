@@ -1,6 +1,7 @@
 # HANDOFF（MSN090 Bus）
 
 ## 現在地
+- 2026-12-20 追記（Claude）：v0.1.5（+0.0.1 済）。スタンドアローンでマイク入力が効かない問題の対策：CMake に MICROPHONE_PERMISSION_ENABLED/TEXT を追加、build.sh でスタンドアローンを ad-hoc 署名（未署名だと TCC が InvalidCode と判定し許可が出ない。MSN010 で解決を実機確認済み）。Mac ネイティブビルド・auval 合格・導入済み。スタンドアローンの実機入力は未確認。未コミット・push しない。
 - 2026-12-18 追記（Claude）：画面を Flat Instrument 化（jpk-lab-core 0.1.18：HelpBubble＝ボタン・スイッチ名にもホバーヘルプ、TIME/TYPE 等のセグメント、LOCKED 表示）。SOURCE に DEMO/TRACK・AUTO（DAW 再生で TRACK へ。processor 側も対応）。バージョン 0.1.4（+0.0.1 済）。Mac ネイティブでビルド・test ALL OK・導入済み（auval 合格（2026-12-18, AU VALIDATION SUCCEEDED））。Ableton 実機（AUTO の再生検知）・Windows・Universal は未確認。コミット・push 未実施。旧エディタは ~/Developer/backups/flat_20261218/MSN090Bus/（processor は変更後のコピー）。パラメーターID・プラグインコードは不変。
 - 最終更新：2026-12-18 Claude（Sonnet 5.5）／Flat Instrument 反映（試作）
 - バージョン：CMakeLists.txt = 0.1.1（Flat Instrument 画面＋DEMO/TRACK/AUTO で +0.0.1 済み）
