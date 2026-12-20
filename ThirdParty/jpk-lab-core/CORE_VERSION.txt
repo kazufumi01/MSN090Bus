@@ -1,2 +1,5 @@
 jpk-lab-core 0.1.18 (45b2c3b)
 このフォルダは jpk-lab-core からの同期です。ここで直接編集しないでください。
+MyMix.h は jpk-lab-core 0.1.22 から個別コピー（Role に DrumBus を追加。他は上の版のまま）。
+MeterDSP.h は jpk-lab-core 0.1.22 から個別コピー（VU -3 dB補正 kVuDrive。他は上の版のまま）。
+JpkFlat.h は jpk-lab-core 0.1.22 から個別コピー（全体を同期。他は上の版のまま）。
