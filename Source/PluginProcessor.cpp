@@ -90,6 +90,7 @@ jpk::dyn::Params BusProcessor::currentParams() const
 
 void BusProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    for (auto* v : { &vuOutL, &vuOutR, &vuInL, &vuInR, &vuGrNeedle }) v->prepare (sampleRate);
     sr = sampleRate;
     core = std::make_unique<jpk::dyn::Core> (sr);
     core->set (currentParams());
@@ -204,11 +205,12 @@ void BusProcessor::pushTrace (int n)
     const int step = std::max (1, (int) (sr * 0.010));
     auto* il = inBuf.getReadPointer (0); auto* ir = inBuf.getReadPointer (1);
     auto* ol = outBuf.getReadPointer (0); auto* orr = outBuf.getReadPointer (1);
-    const double kSlow = 1.0 - std::exp (-1.0 / (0.300 * sr)), kVu = 1.0 - std::exp (-1.0 / (0.065 * sr));
+    const double kSlow = 1.0 - std::exp (-1.0 / (0.300 * sr));
     for (int i = 0; i < n; ++i)
     {
         const double pi = 0.5 * ((double) il[i] * il[i] + (double) ir[i] * ir[i]), po = 0.5 * ((double) ol[i] * ol[i] + (double) orr[i] * orr[i]);
-        msIn += (pi - msIn) * kSlow; msOut += (po - msOut) * kSlow; msVu += (po - msVu) * kVu; msVuIn += (pi - msVuIn) * kVu;
+        msIn += (pi - msIn) * kSlow; msOut += (po - msOut) * kSlow;
+        vuInL.process (il[i]); vuInR.process (ir[i]); vuOutL.process (ol[i]); vuOutR.process (orr[i]); vuGrNeedle.process (grBuf[(size_t) i] / meter::kVuDrive);
         accGr = std::max (accGr, grBuf[(size_t) i]);
         accIn = std::max (accIn, std::max (std::abs (il[i]), std::abs (ir[i])));
         accOut = std::max (accOut, std::max (std::abs (ol[i]), std::abs (orr[i])));
@@ -221,7 +223,14 @@ void BusProcessor::pushTrace (int n)
         }
     }
     auto toDb = [] (double ms) { return ms > 1.0e-9 ? (float) (10.0 * std::log10 (ms)) : -90.0f; };
-    inRms.store (toDb (msIn)); outRms.store (toDb (msOut)); vuLevel.store (toDb (msVu)); vuInLevel.store (toDb (msVuIn));
+    inRms.store (toDb (msIn)); outRms.store (toDb (msOut)); 
+    auto vuDbOf = [] (const meter::VU& l, const meter::VU& r)
+    {
+        const double a = std::sqrt (0.5 * (l.value() * l.value() + r.value() * r.value()));
+        return a > 3.2e-5 ? (float) (20.0 * std::log10 (a)) : -90.0f;
+    };
+    vuLevel.store (vuDbOf (vuOutL, vuOutR)); vuInLevel.store (vuDbOf (vuInL, vuInR));
+    grVu.store ((float) vuGrNeedle.value());
 }
 
 void BusProcessor::copyTrace (std::array<float, kTrace>& gr, std::array<float, kTrace>& in, std::array<float, kTrace>& out) const

@@ -1,6 +1,7 @@
 // Copyright (c) Johan Plus Kei, Kazufumi Nishida
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "MeterDSP.h"
 #include "Compressor.h"
 #include "EqCore.h"
 #include "DynMeter.h"
@@ -109,6 +110,7 @@ public:
     /** True when the last 6 s held sound above −70 dBFS (peak). */
     bool signalInWindow() const { for (int i = 0; i < kTrace; ++i) if (trIn[(size_t) i].load() > -70.0f) return true; return false; }
     float grNowDb() const { return grNow.load(); }
+    float grVuDb() const { return grVu.load(); }   // gain reduction with VU needle ballistics
     /** Levels for the always-on meters (dBFS). RMS: 300 ms; VU: 65 ms time constant on the output (0 VU = −18 dBFS RMS). −90 when silent. */
     float inRmsDb() const { return inRms.load(); }
     float outRmsDb() const { return outRms.load(); }
@@ -160,9 +162,11 @@ private:
     int sinceReading = 0;
     mutable juce::SpinLock readLock;
     jpk::dyn::DynMeter::Result lastReading;
-    std::atomic<float> grNow { 0.0f };
+    std::atomic<float> grNow { 0.0f }, grVu { 0.0f };
+    meter::VU vuGrNeedle;
     std::atomic<float> inRms { -90.0f }, outRms { -90.0f }, vuLevel { -90.0f }, vuInLevel { -90.0f };
-    double msIn = 0.0, msOut = 0.0, msVu = 0.0, msVuIn = 0.0;
+    double msIn = 0.0, msOut = 0.0;
+    meter::VU vuOutL, vuOutR, vuInL, vuInR;   // needle: 300 ms mechanical VU model (MeterDSP)
     jpk::dyn::DynMeter::OnsetResult lastOnsets, onsetNow;
     StemSynth synth;
     std::vector<uint64_t> hitList;

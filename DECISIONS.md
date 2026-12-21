@@ -12,3 +12,4 @@
 | 2026-12-18 | 画面を Flat Instrument（jpk-lab-core JpkFlat.h）に組み直し。1400×820。ダイヤルは THRESHOLD/RATIO=大、ATTACK/RELEASE=中、MAKEUP・EQ=小 | 共通部品化と重要度でのサイズ使い分け | 全部中サイズ（重要度が見えない） |
 | 2026-12-18 | SOURCE に DEMO/TRACK と AUTO（ホスト再生開始でデモ停止→TRACK）。AUTO 既定オン、TRACK は保存しない | 練習後すぐ自分のトラックで確認できる | 手動切替のみ |
 - 2026-12-18：Flat Instrument 画面へ移行（部品＝jpk-lab-core JpkFlat.h、仕様＝_design/jpk-component-spec-v1.md）。ヘルプは HelpBubble で全操作ラベルに出す（JA/EN・HELP 切替に従う）。旧画面は backups/flat_20261218 に退避。
+| 2026-12-21 | VU と GR 針を 300 ms 型に（表示のみ）。 | ユーザー要望（スペアナの挙動・VU の速さ・初期状態で作動） | APVTS 既定値の変更は保存済みセッションやレッスン開始値に影響するため不採用 |

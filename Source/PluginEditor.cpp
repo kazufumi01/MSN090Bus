@@ -330,7 +330,7 @@ void BusView::timerCallback()
         songBtn.setEnabled (! tr_);
     }
     vuShown = (vuSrc == 0 ? proc.vuInDb() : proc.vuDb()) + 18.0f;
-    vuGr += (proc.grNowDb() - vuGr) * 0.35f;
+    vuGr = proc.grVuDb();
     trace.update();
     repaint (cardArea); repaint (vuArea); repaint (readoutArea); repaint (judgeArea); curve.repaint();
 }
